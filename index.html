@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hacker News en Español</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23ff6600'/%3E%3Crect x='2.5' y='2.5' width='27' height='27' rx='2.5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Ctext x='16' y='21.5' font-family='Arial, sans-serif' font-size='14' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EHN%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f6f6ef;
+      --text: #111111;
+      --muted: #666666;
+      --accent: #ff6600;
+      --accent-hover: #e55b00;
+      --border: #e2e2d8;
+      --pill-bg: #ecece2;
+      --pill-text: #333333;
+      --code-bg: #eaeae0;
+    }
+
+    body.dark {
+      --bg: #121212;
+      --text: #e6e6e6;
+      --muted: #999999;
+      --accent: #ff771c;
+      --accent-hover: #ff8c3d;
+      --border: #262626;
+      --pill-bg: #222222;
+      --pill-text: #d4d4d4;
+      --code-bg: #242424;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 8px 10px 36px;
+    }
+
+    header.hn-header {
+      background-color: var(--accent);
+      color: #ffffff;
+      padding: 8px 10px;
+      border-radius: 2px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .logo-box {
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid #ffffff;
+      border-radius: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-main {
+      font-weight: 700;
+      font-size: 15.5px;
+    }
+
+    .brand-sub {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.22);
+      color: #ffffff;
+      padding: 1px 5px;
+      border-radius: 2px;
+      width: fit-content;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lang-btn,
+    .theme-btn,
+    .reload-btn {
+      background: rgba(0, 0, 0, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      border-radius: 3px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+    }
+
+    .lang-btn:hover,
+    .theme-btn:hover,
+    .reload-btn:hover {
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    nav.hn-nav {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    nav.hn-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    nav.hn-nav button {
+      background: rgba(0, 0, 0, 0.14);
+      border: none;
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 3px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    nav.hn-nav button:hover {
+      background: rgba(0, 0, 0, 0.24);
+    }
+
+    nav.hn-nav button.active {
+      background: #ffffff;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .search-row {
+      margin-top: 8px;
+    }
+
+    .search-box {
+      width: 100%;
+      background: #ffffff;
+      color: #111111;
+      border: none;
+      border-radius: 3px;
+      padding: 6px 10px;
+      font-size: 13.5px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .search-box::placeholder {
+      color: #777777;
+    }
+
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 4px 8px;
+    }
+
+    .section-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .count-pill {
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .status-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .story-list {
+      list-style: none;
+    }
+
+    .story-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .story-row:last-child {
+      border-bottom: none;
+    }
+
+    .rank {
+      min-width: 24px;
+      text-align: right;
+      color: var(--muted);
+      font-size: 13px;
+      padding-top: 1px;
+      user-select: none;
+    }
+
+    .arrow {
+      color: var(--muted);
+      font-size: 10px;
+      padding-top: 4px;
+      user-select: none;
+    }
+
+    .story-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .story-title {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 15px;
+      line-height: 1.35;
+      word-break: break-word;
+      cursor: pointer;
+    }
+
+    .story-title:hover {
+      color: var(--accent);
+    }
+
+    .story-domain {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .story-sub {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .points {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .comments-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .comments-link:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .pill-btn {
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 7px;
+      font-size: 11.5px;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .more-wrap {
+      padding: 16px 4px;
+      text-align: center;
+    }
+
+    .more-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 3px;
+      padding: 8px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .more-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Hilo de comentarios */
+    .thread-box {
+      padding: 8px 4px;
+    }
+
+    .thread-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .back-btn {
+      background: var(--pill-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .back-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .thread-heading {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .thread-heading:hover {
+      color: var(--accent);
+    }
+
+    .thread-post-body {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--pill-bg);
+      border-left: 3px solid var(--accent);
+      border-radius: 2px;
+      font-size: 13.5px;
+    }
+
+    .comment-item {
+      margin-top: 12px;
+      padding-left: 11px;
+      border-left: 2px solid var(--border);
+    }
+
+    .comment-head {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .toggle-c {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .comment-text {
+      font-size: 13.5px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .comment-text p {
+      margin-bottom: 7px;
+    }
+
+    .comment-text a {
+      color: var(--accent);
+    }
+
+    .comment-text pre,
+    .comment-text code {
+      background: var(--code-bg);
+      padding: 2px 4px;
+      border-radius: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .comment-text pre {
+      padding: 8px;
+      overflow-x: auto;
+      margin: 6px 0;
+    }
+
+    .comment-item.collapsed > .comment-text,
+    .comment-item.collapsed > .comment-children {
+      display: none;
+    }
+
+    .msg-box {
+      padding: 32px 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    footer.hn-footer {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 2px solid var(--accent);
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    footer.hn-footer a {
+      color: var(--muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      text-decoration: underline;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .link-btn:hover {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hn-header">
+      <div class="header-top">
+        <a class="brand" id="homeBrand" title="Inicio">
+          <span class="logo-box">HN</span>
+          <span class="brand-titles">
+            <span class="brand-main">Hacker News</span>
+            <span class="brand-sub">en Español</span>
+          </span>
+        </a>
+
+        <div class="header-actions">
+          <button class="lang-btn" id="langBtn" title="Alternar traducción automática">
+            <span>文A</span>
+            <span id="langLabel">ES (Traducido)</span>
+          </button>
+          <button class="reload-btn" id="reloadBtn" title="Recargar">↻</button>
+          <button class="theme-btn" id="themeBtn" title="Modo claro / oscuro">☾</button>
+        </div>
+      </div>
+
+      <nav class="hn-nav" id="feedNav">
+        <button data-feed="top" data-label="Historias Destacadas" class="active">Destacadas</button>
+        <button data-feed="new" data-label="Historias Nuevas">Nuevas</button>
+        <button data-feed="best" data-label="Mejores Historias">Mejores</button>
+        <button data-feed="ask" data-label="Preguntas (Ask HN)">Preguntas (Ask HN)</button>
+        <button data-feed="show" data-label="Proyectos (Show HN)">Proyectos (Show HN)</button>
+        <button data-feed="job" data-label="Empleos">Empleos</button>
+      </nav>
+
+      <div class="search-row">
+        <input type="search" id="filterBox" class="search-box" placeholder="🔍 Filtrar historias cargadas..." aria-label="Filtrar historias cargadas" />
+      </div>
+    </header>
+
+    <div class="section-bar">
+      <div class="section-left">
+        <h1 class="section-title" id="sectionHeading">Historias Destacadas</h1>
+        <span class="count-pill" id="storyCountPill">0 historias</span>
+      </div>
+      <span class="status-note" id="statusNote">Cargando...</span>
+    </div>
+
+    <main id="contentArea">
+      <div class="msg-box">Cargando noticias de Hacker News...</div>
+    </main>
+
+    <footer class="hn-footer">
+      <div>
+        Cliente web minimalista y <strong>no oficial</strong> de Hacker News con traducción automática al español. Sin afiliación con Y Combinator.
+      </div>
+      <div>
+        Datos de la <a href="https://github.com/HackerNews/API" target="_blank" rel="noopener noreferrer" data-ext="https://github.com/HackerNews/API">API pública de Hacker News</a> ·
+        <button class="link-btn" id="clearCacheBtn">Limpiar caché de traducciones (<span id="cacheNum">0</span>)</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const HN_API = "https://hacker-news.firebaseio.com/v0";
+      const ALGOLIA_API = "https://hn.algolia.com/api/v1";
+      const CACHE_KEY = "hn_es_cache_v2";
+      const THEME_KEY = "hn_es_dark_v2";
+      const PAGE_SIZE = 20;
+
+      const state = {
+        feed: "top",
+        feedLabel: "Historias Destacadas",
+        ids: [],
+        items: [],
+        loadedCount: 0,
+        query: "",
+        translateEs: true,
+        view: "list",
+        currentStory: null,
+        cache: readCache(),
+        inflight: new Map()
+      };
+
+      const contentArea = document.getElementById("contentArea");
+      const sectionHeading = document.getElementById("sectionHeading");
+      const storyCountPill = document.getElementById("storyCountPill");
+      const statusNote = document.getElementById("statusNote");
+      const langLabel = document.getElementById("langLabel");
+      const themeBtn = document.getElementById("themeBtn");
+      const cacheNum = document.getElementById("cacheNum");
+
+      if (localStorage.getItem(THEME_KEY) === "1") {
+        document.body.classList.add("dark");
+        themeBtn.textContent = "☀";
+      }
+      refreshCacheCounter();
+
+      function openUrl(url) {
+        if (!url) return;
+        const w = window.open(url, "_blank", "noopener,noreferrer");
+        if (!w) window.location.assign(url);
+      }
+
+      document.addEventListener("click", (e) => {
+        const ext = e.target.closest("a[data-ext]");
+        if (ext) {
+          e.preventDefault();
+          openUrl(ext.getAttribute("data-ext"));
+        }
+      });
+
+      document.getElementById("homeBrand").addEventListener("click", () => {
+        state.view = "list";
+        loadFeed(state.feed, state.feedLabel);
+      });
+
+      document.getElementById("feedNav").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-feed]");
+        if (!btn) return;
+        document.querySelectorAll("#feedNav button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.view = "list";
+        loadFeed(btn.dataset.feed, btn.dataset.label);
+      });
+
+      document.getElementById("langBtn").addEventListener("click", () => {
+        state.translateEs = !state.translateEs;
+        langLabel.textContent = state.translateEs ? "ES (Traducido)" : "EN (Original)";
+        if (state.view === "list") {
+          renderList();
+          if (state.translateEs) translateBatch();
+        } else if (state.view === "thread" && state.currentStory) {
+          openThread(state.currentStory.id);
+        }
+      });
+
+      document.getElementById("reloadBtn").addEventListener("click", () => {
+        if (state.view === "thread" && state.currentStory) {
+          openThread(state.currentStory.id);
+        } else {
+          loadFeed(state.feed, state.feedLabel);
+        }
+      });
+
+      themeBtn.addEventListener("click", () => {
+        const isDark = document.body.classList.toggle("dark");
+        localStorage.setItem(THEME_KEY, isDark ? "1" : "0");
+        themeBtn.textContent = isDark ? "☀" : "☾";
+      });
+
+      document.getElementById("filterBox").addEventListener("input", (e) => {
+        state.query = e.target.value.trim().toLowerCase();
+        if (state.view === "list") renderList();
+      });
+
+      document.getElementById("clearCacheBtn").addEventListener("click", () => {
+        state.cache = {};
+        localStorage.removeItem(CACHE_KEY);
+        refreshCacheCounter();
+        statusNote.textContent = "Caché limpiada";
+        if (state.view === "list") {
+          renderList();
+          if (state.translateEs) translateBatch();
+        }
+      });
+
+      function readCache() {
+        try {
+          return JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function writeCache() {
+        try {
+          const keys = Object.keys(state.cache);
+          if (keys.length > 800) {
+            const next = {};
+            keys.slice(-600).forEach((k) => (next[k] = state.cache[k]));
+            state.cache = next;
+          }
+          localStorage.setItem(CACHE_KEY, JSON.stringify(state.cache));
+          refreshCacheCounter();
+        } catch (_) {}
+      }
+
+      function refreshCacheCounter() {
+        cacheNum.textContent = Object.keys(state.cache).length;
+      }
+
+      async function getJson(url, ms = 8000) {
+        const ac = new AbortController();
+        const t = setTimeout(() => ac.abort(), ms);
+        try {
+          const r = await fetch(url, { signal: ac.signal });
+          if (!r.ok) throw new Error(r.status);
+          return await r.json();
+        } finally {
+          clearTimeout(t);
+        }
+      }
+
+      const queue = [];
+      let activeWorkers = 0;
+
+      function translateText(raw) {
+        const txt = (raw || "").trim();
+        if (!txt) return Promise.resolve("");
+        if (state.cache[txt]) return Promise.resolve(state.cache[txt]);
+        if (state.inflight.has(txt)) return state.inflight.get(txt);
+
+        const p = new Promise((resolve) => {
+          queue.push({ txt, resolve });
+          pumpQueue();
+        });
+        state.inflight.set(txt, p);
+        return p;
+      }
+
+      async function pumpQueue() {
+        if (activeWorkers >= 3 || queue.length === 0) return;
+        activeWorkers++;
+        const job = queue.shift();
+        try {
+          const out = await runTranslator(job.txt);
+          if (out && out !== job.txt) {
+            state.cache[job.txt] = out;
+            writeCache();
+          }
+          job.resolve(out || job.txt);
+        } catch (_) {
+          job.resolve(job.txt);
+        } finally {
+          state.inflight.delete(job.txt);
+          activeWorkers--;
+          pumpQueue();
+        }
+      }
+
+      async function runTranslator(text) {
+        try {
+          const u1 =
+            "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&q=" +
+            encodeURIComponent(text);
+          const d1 = await getJson(u1, 7000);
+          if (Array.isArray(d1) && Array.isArray(d1[0])) {
+            const s = d1[0].map((seg) => seg[0] || "").join("").trim();
+            if (s) return s;
+          }
+        } catch (_) {}
+
+        try {
+          const u2 =
+            "https://api.mymemory.translated.net/get?q=" +
+            encodeURIComponent(text.slice(0, 480)) +
+            "&langpair=en|es";
+          const d2 = await getJson(u2, 7000);
+          const tr = d2 && d2.responseData && d2.responseData.translatedText;
+          if (tr && !tr.includes("MYMEMORY WARNING")) return tr.trim();
+        } catch (_) {}
+
+        return text;
+      }
+
+      function domainOf(url) {
+        if (!url) return "";
+        try {
+          return new URL(url).hostname.replace(/^www\./, "");
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function agoEs(sec) {
+        const diff = Math.max(1, Math.floor(Date.now() / 1000) - (sec || 0));
+        if (diff < 60) return "hace " + diff + " s";
+        const m = Math.floor(diff / 60);
+        if (m < 60) return "hace " + m + " min";
+        const h = Math.floor(m / 60);
+        if (h < 24) return "hace " + h + (h === 1 ? " hora" : " horas");
+        const d = Math.floor(h / 24);
+        return "hace " + d + (d === 1 ? " día" : " días");
+      }
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      async function loadFeed(feed, label) {
+        state.feed = feed;
+        state.feedLabel = label || "Historias Destacadas";
+        sectionHeading.textContent = state.feedLabel;
+        state.ids = [];
+        state.items = [];
+        state.loadedCount = 0;
+        storyCountPill.textContent = "0 historias";
+        statusNote.textContent = "Cargando...";
+        contentArea.innerHTML = '<div class="msg-box">Cargando historias...</div>';
+
+        const map = {
+          top: "topstories",
+          new: "newstories",
+          best: "beststories",
+          ask: "askstories",
+          show: "showstories",
+          job: "jobstories"
+        };
+
+        try {
+          const ids = await getJson(`${HN_API}/${map[feed] || "topstories"}.json`, 8000);
+          state.ids = Array.isArray(ids) ? ids : [];
+          await appendPage();
+        } catch (_) {
+          try {
+            const tags = {
+              top: "front_page",
+              new: "story",
+              best: "story",
+              ask: "ask_hn",
+              show: "show_hn",
+              job: "job"
+            };
+            const url =
+              feed === "new"
+                ? `${ALGOLIA_API}/search_by_date?tags=${tags[feed]}&hitsPerPage=20`
+                : `${ALGOLIA_API}/search?tags=${tags[feed]}&hitsPerPage=20`;
+            const res = await getJson(url, 8000);
+            state.items = (res.hits || []).map((h) => ({
+              id: Number(h.objectID),
+              title: h.title || "(Sin título)",
+              url: h.url || "",
+              score: h.points || 0,
+              by: h.author || "anónimo",
+              time: h.created_at_i || Math.floor(Date.now() / 1000),
+              descendants: h.num_comments || 0,
+              text: h.story_text || ""
+            }));
+            state.loadedCount = state.items.length;
+            renderList();
+            if (state.translateEs) translateBatch();
+            statusNote.textContent = "Respaldo Algolia";
+          } catch (_) {
+            contentArea.innerHTML = '<div class="msg-box">No se pudieron cargar las historias. Pulsa ↻ para reintentar.</div>';
+            statusNote.textContent = "Sin conexión";
+          }
+        }
+      }
+
+      async function appendPage() {
+        const slice = state.ids.slice(state.loadedCount, state.loadedCount + PAGE_SIZE);
+        if (!slice.length) return;
+        statusNote.textContent = "Descargando...";
+
+        const fetched = await Promise.all(
+          slice.map((id) => getJson(`${HN_API}/item/${id}.json`, 7000).catch(() => null))
+        );
+        fetched.filter(Boolean).forEach((item) => state.items.push(item));
+        state.loadedCount += slice.length;
+
+        renderList();
+        if (state.translateEs) {
+          translateBatch();
+        } else {
+          statusNote.textContent = "Original EN";
+        }
+      }
+
+      function renderList() {
+        const q = state.query;
+        const rows = state.items.filter((it) => {
+          if (!q) return true;
+          const a = (it.title || "").toLowerCase();
+          const b = (state.cache[it.title] || "").toLowerCase();
+          const c = domainOf(it.url).toLowerCase();
+          return a.includes(q) || b.includes(q) || c.includes(q);
+        });
+
+        storyCountPill.textContent = `${rows.length} ${rows.length === 1 ? "historia" : "historias"}`;
+
+        if (!rows.length) {
+          contentArea.innerHTML = '<div class="msg-box">No hay historias que coincidan con el filtro.</div>';
+          return;
+        }
+
+        const ul = document.createElement("ul");
+        ul.className = "story-list";
+
+        rows.forEach((story, idx) => {
+          const li = document.createElement("li");
+          li.className = "story-row";
+
+          const translated = state.translateEs ? state.cache[story.title] : null;
+          const titleText = translated || story.title || "(Sin título)";
+          const dom = domainOf(story.url);
+          const nComments = story.descendants || 0;
+
+          li.innerHTML = `
+            <span class="rank">${idx + 1}.</span>
+            <span class="arrow">▲</span>
+            <div class="story-main">
+              ${
+                story.url
+                  ? `<a class="story-title" href="${esc(story.url)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(story.url)}">${esc(titleText)}</a>`
+                  : `<a class="story-title" data-thread="${story.id}">${esc(titleText)}</a>`
+              }
+              ${dom ? `<span class="story-domain">(${esc(dom)})</span>` : ""}
+              <div class="story-sub">
+                <span class="points">${story.score || 0} puntos</span>
+                <span>por ${esc(story.by || "anónimo")}</span>
+                <span>${agoEs(story.time)}</span>
+                <span>|</span>
+                <button class="comments-link" data-thread="${story.id}">${nComments} ${nComments === 1 ? "comentario" : "comentarios"}</button>
+              </div>
+              ${
+                translated && translated !== story.title
+                  ? `<button class="pill-btn" data-toggle-orig="${story.id}">Ver original</button>`
+                  : ""
+              }
+            </div>
+          `;
+
+          const titleThread = li.querySelector("a[data-thread]");
+          if (titleThread) {
+            titleThread.addEventListener("click", (e) => {
+              e.preventDefault();
+              openThread(story.id);
+            });
+          }
+
+          const cBtn = li.querySelector("button[data-thread]");
+          if (cBtn) {
+            cBtn.addEventListener("click", () => openThread(story.id));
+          }
+
+          const origBtn = li.querySelector("button[data-toggle-orig]");
+          if (origBtn) {
+            let showOrig = false;
+            const titleEl = li.querySelector(".story-title");
+            origBtn.addEventListener("click", () => {
+              showOrig = !showOrig;
+              titleEl.textContent = showOrig ? story.title : translated;
+              origBtn.textContent = showOrig ? "Ver traducción" : "Ver original";
+            });
+          }
+
+          ul.appendChild(li);
+        });
+
+        contentArea.innerHTML = "";
+        contentArea.appendChild(ul);
+
+        if (state.loadedCount < state.ids.length && !q) {
+          const wrap = document.createElement("div");
+          wrap.className = "more-wrap";
+          const btn = document.createElement("button");
+          btn.className = "more-btn";
+          btn.textContent = "Cargar más historias";
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            btn.textContent = "Cargando...";
+            await appendPage();
+          });
+          wrap.appendChild(btn);
+          contentArea.appendChild(wrap);
+        }
+      }
+
+      async function translateBatch() {
+        const missing = state.items.filter((it) => it.title && !state.cache[it.title]);
+        if (!missing.length) {
+          statusNote.textContent = "Traducido al ES";
+          return;
+        }
+        statusNote.textContent = `Traduciendo (${missing.length})...`;
+        let done = 0;
+        await Promise.all(
+          missing.map(async (it) => {
+            await translateText(it.title);
+            done++;
+            if (state.view === "list" && done % 4 === 0) renderList();
+          })
+        );
+        if (state.view === "list") renderList();
+        statusNote.textContent = "Traducido al ES";
+      }
+
+      function stripTags(html) {
+        const d = document.createElement("div");
+        d.innerHTML = html || "";
+        return (d.textContent || d.innerText || "").trim();
+      }
+
+      function tagExternalLinks(html) {
+        const d = document.createElement("div");
+        d.innerHTML = html || "";
+        d.querySelectorAll("a[href]").forEach((a) => {
+          const href = a.getAttribute("href");
+          a.setAttribute("target", "_blank");
+          a.setAttribute("rel", "noopener noreferrer");
+          a.setAttribute("data-ext", href);
+        });
+        return d.innerHTML;
+      }
+
+      async function openThread(id) {
+        state.view = "thread";
+        statusNote.textContent = "Cargando hilo...";
+        contentArea.innerHTML = '<div class="msg-box">Cargando discusión...</div>';
+
+        try {
+          const story = await getJson(`${HN_API}/item/${id}.json`, 8000);
+          state.currentStory = story;
+          const titleEs = state.translateEs ? await translateText(story.title) : story.title;
+          const dom = domainOf(story.url);
+
+          const box = document.createElement("div");
+          box.className = "thread-box";
+          box.innerHTML = `
+            <div class="thread-top">
+              <button class="back-btn" id="backBtn">← Volver</button>
+              <span class="count-pill">${story.descendants || 0} comentarios</span>
+            </div>
+            ${
+              story.url
+                ? `<a class="thread-heading" href="${esc(story.url)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(story.url)}">${esc(titleEs || story.title)}</a>`
+                : `<div class="thread-heading">${esc(titleEs || story.title)}</div>`
+            }
+            <div class="story-sub">
+              ${dom ? `<span>(${esc(dom)})</span><span>|</span>` : ""}
+              <span class="points">${story.score || 0} puntos</span>
+              <span>por ${esc(story.by || "anónimo")}</span>
+              <span>${agoEs(story.time)}</span>
+              <span>|</span>
+              <a class="comments-link" href="https://news.ycombinator.com/item?id=${story.id}" target="_blank" rel="noopener noreferrer" data-ext="https://news.ycombinator.com/item?id=${story.id}">HN original</a>
+            </div>
+            ${story.text ? `<div class="thread-post-body" id="postBody">${story.text}</div>` : ""}
+            <div id="threadComments"><div class="msg-box">Cargando comentarios...</div></div>
+          `;
+
+          contentArea.innerHTML = "";
+          contentArea.appendChild(box);
+
+          document.getElementById("backBtn").addEventListener("click", () => {
+            state.view = "list";
+            renderList();
+            statusNote.textContent = state.translateEs ? "Traducido al ES" : "Original EN";
+          });
+
+          if (story.text && state.translateEs) {
+            const plain = stripTags(story.text);
+            if (plain) {
+              const tr = await translateText(plain);
+              const el = document.getElementById("postBody");
+              if (el && tr) el.textContent = tr;
+            }
+          }
+
+          const kids = (story.kids || []).slice(0, 20);
+          const cWrap = document.getElementById("threadComments");
+          if (!kids.length) {
+            cWrap.innerHTML = '<div class="msg-box">Sin comentarios todavía.</div>';
+            statusNote.textContent = "Listo";
+            return;
+          }
+          cWrap.innerHTML = "";
+          await renderComments(kids, cWrap, 0);
+          statusNote.textContent = "Listo";
+        } catch (_) {
+          contentArea.innerHTML = '<div class="msg-box">No se pudo cargar el hilo.</div>';
+          statusNote.textContent = "Error";
+        }
+      }
+
+      async function renderComments(ids, target, depth) {
+        if (!ids || !ids.length || depth > 3) return;
+        const nodes = await Promise.all(
+          ids.slice(0, depth === 0 ? 18 : 6).map((id) =>
+            getJson(`${HN_API}/item/${id}.json`, 7000).catch(() => null)
+          )
+        );
+
+        for (const n of nodes) {
+          if (!n || n.deleted || n.dead || !n.text) continue;
+          const el = document.createElement("div");
+          el.className = "comment-item";
+          const plain = stripTags(n.text);
+          const origHtml = tagExternalLinks(n.text);
+
+          el.innerHTML = `
+            <div class="comment-head">
+              <button class="toggle-c">[-]</button>
+              <strong>${esc(n.by || "anónimo")}</strong>
+              <span>${agoEs(n.time)}</span>
+              <button class="link-btn c-lang" style="display:none;">Ver original</button>
+            </div>
+            <div class="comment-text">${origHtml}</div>
+            <div class="comment-children"></div>
+          `;
+
+          const tBtn = el.querySelector(".toggle-c");
+          tBtn.addEventListener("click", () => {
+            const col = el.classList.toggle("collapsed");
+            tBtn.textContent = col ? "[+]" : "[-]";
+          });
+
+          target.appendChild(el);
+
+          if (state.translateEs && plain) {
+            translateText(plain.slice(0, 900)).then((tr) => {
+              if (!tr || tr === plain) return;
+              const body = el.querySelector(".comment-text");
+              const lBtn = el.querySelector(".c-lang");
+              if (!body || !lBtn) return;
+              let orig = false;
+              body.textContent = tr;
+              lBtn.style.display = "inline";
+              lBtn.addEventListener("click", () => {
+                orig = !orig;
+                body.innerHTML = orig ? origHtml : esc(tr);
+                lBtn.textContent = orig ? "Ver traducción" : "Ver original";
+              });
+            });
+          }
+
+          if (n.kids && n.kids.length && depth < 3) {
+            renderComments(n.kids, el.querySelector(".comment-children"), depth + 1);
+          }
+        }
+      }
+
+      loadFeed("top", "Historias Destacadas");
+    })();
+  </script>
+</body>
+</html>
