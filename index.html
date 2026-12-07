@@ -561,7 +561,7 @@
         Cliente web minimalista y <strong>no oficial</strong> de Hacker News con traducción automática al español. Sin afiliación con Y Combinator.
       </div>
       <div>
-        Datos de la <a href="https://github.com/HackerNews/API" target="_blank" rel="noopener noreferrer" data-ext="https://github.com/HackerNews/API">API pública de Hacker News</a> ·
+        Datos de la <a href="https://github.com/HackerNews/API" target="_blank" rel="noopener noreferrer">API pública de Hacker News</a> ·
         <button class="link-btn" id="clearCacheBtn">Limpiar caché de traducciones (<span id="cacheNum">0</span>)</button>
       </div>
     </footer>
@@ -602,20 +602,6 @@
         themeBtn.textContent = "☀";
       }
       refreshCacheCounter();
-
-      function openUrl(url) {
-        if (!url) return;
-        const w = window.open(url, "_blank", "noopener,noreferrer");
-        if (!w) window.location.assign(url);
-      }
-
-      document.addEventListener("click", (e) => {
-        const ext = e.target.closest("a[data-ext]");
-        if (ext) {
-          e.preventDefault();
-          openUrl(ext.getAttribute("data-ext"));
-        }
-      });
 
       document.getElementById("homeBrand").addEventListener("click", () => {
         state.view = "list";
@@ -913,7 +899,7 @@
             <div class="story-main">
               ${
                 story.url
-                  ? `<a class="story-title" href="${esc(story.url)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(story.url)}">${esc(titleText)}</a>`
+                  ? `<a class="story-title" href="${esc(story.url)}" target="_blank" rel="noopener noreferrer">${esc(titleText)}</a>`
                   : `<a class="story-title" data-thread="${story.id}">${esc(titleText)}</a>`
               }
               ${dom ? `<span class="story-domain">(${esc(dom)})</span>` : ""}
@@ -1007,10 +993,8 @@
         const d = document.createElement("div");
         d.innerHTML = html || "";
         d.querySelectorAll("a[href]").forEach((a) => {
-          const href = a.getAttribute("href");
           a.setAttribute("target", "_blank");
           a.setAttribute("rel", "noopener noreferrer");
-          a.setAttribute("data-ext", href);
         });
         return d.innerHTML;
       }
@@ -1035,7 +1019,7 @@
             </div>
             ${
               story.url
-                ? `<a class="thread-heading" href="${esc(story.url)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(story.url)}">${esc(titleEs || story.title)}</a>`
+                ? `<a class="thread-heading" href="${esc(story.url)}" target="_blank" rel="noopener noreferrer">${esc(titleEs || story.title)}</a>`
                 : `<div class="thread-heading">${esc(titleEs || story.title)}</div>`
             }
             <div class="story-sub">
@@ -1044,7 +1028,7 @@
               <span>por ${esc(story.by || "anónimo")}</span>
               <span>${agoEs(story.time)}</span>
               <span>|</span>
-              <a class="comments-link" href="https://news.ycombinator.com/item?id=${story.id}" target="_blank" rel="noopener noreferrer" data-ext="https://news.ycombinator.com/item?id=${story.id}">HN original</a>
+              <a class="comments-link" href="https://news.ycombinator.com/item?id=${story.id}" target="_blank" rel="noopener noreferrer">HN original</a>
             </div>
             ${story.text ? `<div class="thread-post-body" id="postBody">${story.text}</div>` : ""}
             <div id="threadComments"><div class="msg-box">Cargando comentarios...</div></div>
